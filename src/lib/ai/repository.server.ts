@@ -32,7 +32,7 @@ import {
 
 const PRISMA_SPECIFIER = "@prisma/client";
 
-type PrismaLike = Record<string, any> | null;
+type PrismaLike = any | null;
 
 let prismaPromise: Promise<PrismaLike> | undefined;
 
