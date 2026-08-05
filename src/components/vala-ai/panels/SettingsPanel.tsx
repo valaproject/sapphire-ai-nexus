@@ -1,0 +1,61 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Lock, Settings as SettingsIcon } from "lucide-react";
+import { toast } from "sonner";
+import { Switch } from "@/components/ui/switch";
+import { updateAiSetting } from "@/lib/ai/ai.functions";
+import { settingsQuery } from "../queries";
+import { EmptyState, PanelHeader, PanelSkeleton } from "../shared";
+
+export function SettingsPanel() {
+  const queryClient = useQueryClient();
+  const { data, isPending } = useQuery(settingsQuery);
+
+  const mutation = useMutation({
+    mutationFn: (input: { key: string; enabled: boolean }) => updateAiSetting({ data: input }),
+    onSuccess: (result) => {
+      queryClient.setQueryData(settingsQuery.queryKey, result);
+      toast.success("Setting updated");
+    },
+    onError: () => toast.error("Could not update setting"),
+  });
+
+  if (isPending || !data) return <PanelSkeleton />;
+  const settings = data.data;
+
+  return (
+    <div className="space-y-6">
+      <PanelHeader
+        title="Settings"
+        description="Engine behaviour flags. Locked entries are governed by platform policy."
+        icon={SettingsIcon}
+        source={data.source}
+      />
+      {settings.length === 0 ? (
+        <EmptyState message="No settings available." />
+      ) : (
+        <ul className="space-y-3">
+          {settings.map((setting) => (
+            <li
+              key={setting.id}
+              className="flex items-start justify-between gap-4 rounded-xl border border-border/60 bg-surface/70 p-4 shadow-[var(--shadow-panel)]"
+            >
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-sm font-semibold">{setting.label}</h2>
+                  {setting.locked ? <Lock className="size-3 text-warning" /> : null}
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">{setting.description}</p>
+              </div>
+              <Switch
+                checked={setting.enabled}
+                disabled={setting.locked || mutation.isPending}
+                aria-label={setting.label}
+                onCheckedChange={(enabled) => mutation.mutate({ key: setting.key, enabled })}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
