@@ -248,7 +248,7 @@ export const getLockState = () =>
 
 export async function setLockState(input: {
   locked: boolean;
-  reason?: string;
+  reason?: string | undefined;
 }): Promise<{ source: AiDataSource; data: AiLockState }> {
   const prisma = await getPrisma();
   const next: AiLockState = {
@@ -288,7 +288,7 @@ export async function recordExecution(input: {
   command: string;
   status: "success" | "error" | "warning";
   durationMs: number;
-  projectTitle?: string | null;
+  projectTitle?: string | null | undefined;
 }): Promise<{ source: AiDataSource; data: AiExecutionLog }> {
   const prisma = await getPrisma();
   const local: AiExecutionLog = {
@@ -328,7 +328,7 @@ export async function savePrompt(input: {
   language: string;
   model: string;
   tokens: number;
-  projectTitle?: string | null;
+  projectTitle?: string | null | undefined;
 }): Promise<{ source: AiDataSource; data: AiPrompt }> {
   const prisma = await getPrisma();
   const local: AiPrompt = {
