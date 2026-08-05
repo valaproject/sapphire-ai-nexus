@@ -26,8 +26,8 @@ export function RollbackPanel() {
 
   const mutation = useMutation({
     mutationFn: (snapshotId: string) => rollbackAiSnapshot({ data: { snapshotId } }),
-    onSuccess: (result) => {
-      toast.success(`Rolled back to “${result.data.label}”`);
+    onSuccess: () => {
+      toast.success(`Rolled back to “${target?.label ?? "snapshot"}”`);
       setTarget(null);
       void queryClient.invalidateQueries({ queryKey: ["ai"] });
     },
