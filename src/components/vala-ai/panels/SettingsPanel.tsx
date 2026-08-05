@@ -12,8 +12,8 @@ export function SettingsPanel() {
 
   const mutation = useMutation({
     mutationFn: (input: { key: string; enabled: boolean }) => updateAiSetting({ data: input }),
-    onSuccess: (result) => {
-      queryClient.setQueryData(settingsQuery.queryKey, result);
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: settingsQuery.queryKey });
       toast.success("Setting updated");
     },
     onError: () => toast.error("Could not update setting"),
