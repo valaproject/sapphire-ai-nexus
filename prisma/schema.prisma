@@ -14,6 +14,8 @@ datasource db {
 
 model AiProject {
   id         String          @id @default(uuid())
+  ownerId    String?         @map("owner_id")
+  orgId      String?         @map("org_id")
   title      String
   url        String?
   status     String          @default("active")
@@ -25,6 +27,10 @@ model AiProject {
   snapshots  AiSnapshot[]
   issues     AiIssue[]
 
+  @@index([ownerId])
+  @@index([orgId])
+  @@index([status])
+  @@index([title])
   @@map("ai_projects")
 }
 
@@ -32,6 +38,8 @@ model AiPrompt {
   id        String     @id @default(uuid())
   projectId String?    @map("project_id")
   project   AiProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  ownerId   String?    @map("owner_id")
+  orgId     String?    @map("org_id")
   role      String
   content   String
   language  String     @default("English")
@@ -40,6 +48,8 @@ model AiPrompt {
   createdAt DateTime   @default(now())
 
   @@index([projectId, createdAt])
+  @@index([ownerId])
+  @@index([orgId])
   @@map("ai_prompts")
 }
 
@@ -47,12 +57,16 @@ model AiExecutionLog {
   id         String     @id @default(uuid())
   projectId  String?    @map("project_id")
   project    AiProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  ownerId   String?    @map("owner_id")
+  orgId     String?    @map("org_id")
   command    String
   status     String
   durationMs Int        @default(0)
   createdAt  DateTime   @default(now())
 
   @@index([createdAt])
+  @@index([ownerId])
+  @@index([orgId])
   @@map("ai_execution_logs")
 }
 
@@ -66,11 +80,35 @@ model AiModel {
   load      Int      @default(0)
   updatedAt DateTime @updatedAt
 
+  @@index([provider])
+  @@index([status])
   @@map("ai_models")
 }
 
+// Aggregate credit state consumed by the AiCredits runtime type.
+// Single row per owner/org scope; transactions and usage rows hang off it.
+model AiCreditAccount {
+  id                  String   @id @default(uuid())
+  ownerId             String?  @map("owner_id")
+  orgId               String?  @map("org_id")
+  balance             Decimal  @default(0) @db.Decimal(12, 2)
+  todayUsage          Decimal  @default(0) @map("today_usage") @db.Decimal(12, 2)
+  monthUsage          Decimal  @default(0) @map("month_usage") @db.Decimal(12, 2)
+  runwayDays          Int      @default(0) @map("runway_days")
+  lowBalanceThreshold Decimal  @default(0) @map("low_balance_threshold") @db.Decimal(12, 2)
+  updatedAt           DateTime @updatedAt
+
+  transactions AiCreditTransaction[]
+  usage        AiUsageBreakdown[]
+
+  @@unique([ownerId, orgId])
+  @@map("ai_credit_accounts")
+}
+
 model AiCreditTransaction {
-  id          String   @id @default(uuid())
+  id          String           @id @default(uuid())
+  accountId   String?          @map("account_id")
+  account     AiCreditAccount? @relation(fields: [accountId], references: [id], onDelete: Cascade)
   reference   String   @unique
   type        String
   description String
@@ -83,7 +121,9 @@ model AiCreditTransaction {
 }
 
 model AiUsageBreakdown {
-  id      String  @id @default(uuid())
+  id        String           @id @default(uuid())
+  accountId String?          @map("account_id")
+  account   AiCreditAccount? @relation(fields: [accountId], references: [id], onDelete: Cascade)
   service String
   amount  Decimal @db.Decimal(12, 2)
   percent Int
@@ -110,6 +150,8 @@ model AiIssue {
   id        String     @id @default(uuid())
   projectId String?    @map("project_id")
   project   AiProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  ownerId   String?    @map("owner_id")
+  orgId     String?    @map("org_id")
   category  String
   label     String
   severity  String     @default("info")
@@ -117,6 +159,8 @@ model AiIssue {
   detail    String?
   createdAt DateTime   @default(now())
 
+  @@index([ownerId])
+  @@index([orgId])
   @@map("ai_issues")
 }
 
@@ -124,17 +168,24 @@ model AiSnapshot {
   id        String     @id @default(uuid())
   projectId String?    @map("project_id")
   project   AiProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  ownerId   String?    @map("owner_id")
+  orgId     String?    @map("org_id")
   label     String
   stable    Boolean    @default(true)
   sizeKb    Int        @default(0)
   createdAt DateTime   @default(now())
 
   @@index([createdAt])
+  @@index([ownerId])
+  @@index([orgId])
   @@map("ai_snapshots")
 }
 
+// Single-row table. The `singleton` id default plus the @@unique guard below
+// make duplicate rows impossible, so seeds/migrations always upsert one row.
 model AiLockState {
   id        String   @id @default("singleton")
+  scope     String   @unique @default("global")
   locked    Boolean  @default(true)
   reason    String?
   changedBy String?
