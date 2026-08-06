@@ -1,55 +1,21 @@
 import { useState } from "react";
+import { Outlet, useRouterState } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { ValaAISidebar, VALA_AI_SECTIONS, type ValaAISection } from "./ValaAISidebar";
-import { ValaAICommandCenter } from "./ValaAICommandCenter";
-import { ActiveProjectPanel } from "./panels/ActiveProjectPanel";
-import { PromptHistoryPanel } from "./panels/PromptHistoryPanel";
-import { ExecutionLogsPanel } from "./panels/ExecutionLogsPanel";
-import { ErrorDetectionPanel } from "./panels/ErrorDetectionPanel";
-import { RollbackPanel } from "./panels/RollbackPanel";
-import { LockStatusPanel } from "./panels/LockStatusPanel";
-import { ModelsPanel } from "./panels/ModelsPanel";
-import { CreditsPanel } from "./panels/CreditsPanel";
-import { SettingsPanel } from "./panels/SettingsPanel";
-
-function renderSection(section: ValaAISection) {
-  switch (section) {
-    case "command-center":
-      return <ValaAICommandCenter />;
-    case "active-project":
-      return <ActiveProjectPanel />;
-    case "prompt-history":
-      return <PromptHistoryPanel />;
-    case "execution-logs":
-      return <ExecutionLogsPanel />;
-    case "error-detection":
-      return <ErrorDetectionPanel />;
-    case "rollback":
-      return <RollbackPanel />;
-    case "lock-status":
-      return <LockStatusPanel />;
-    case "models":
-      return <ModelsPanel />;
-    case "credits":
-      return <CreditsPanel />;
-    case "settings":
-      return <SettingsPanel />;
-  }
-}
+import { ValaAISidebar, useActiveValaSection } from "./ValaAISidebar";
 
 export function ValaAIModuleContainer() {
-  const [section, setSection] = useState<ValaAISection>("command-center");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const current = VALA_AI_SECTIONS.find((s) => s.id === section);
-  const isCommandCenter = section === "command-center";
+  const current = useActiveValaSection();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isCommandCenter = current.id === "command-center";
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background text-foreground">
       <aside className="hidden w-64 shrink-0 lg:block">
-        <ValaAISidebar activeSection={section} onSectionChange={setSection} />
+        <ValaAISidebar />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -62,22 +28,16 @@ export function ValaAIModuleContainer() {
             </SheetTrigger>
             <SheetContent side="left" className="w-64 p-0">
               <SheetTitle className="sr-only">VALA AI navigation</SheetTitle>
-              <ValaAISidebar
-                activeSection={section}
-                onSectionChange={(next) => {
-                  setSection(next);
-                  setMobileOpen(false);
-                }}
-              />
+              <ValaAISidebar onNavigate={() => setMobileOpen(false)} />
             </SheetContent>
           </Sheet>
-          <span className="text-sm font-semibold">{current?.label}</span>
+          <span className="text-sm font-semibold">{current.label}</span>
         </div>
 
         <main className="min-h-0 flex-1 overflow-hidden">
           <AnimatePresence mode="wait">
             <motion.div
-              key={section}
+              key={pathname}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
@@ -86,7 +46,7 @@ export function ValaAIModuleContainer() {
                 isCommandCenter ? "h-full" : "h-full overflow-y-auto px-4 py-6 sm:px-6 lg:px-8"
               }
             >
-              {renderSection(section)}
+              <Outlet />
             </motion.div>
           </AnimatePresence>
         </main>

@@ -9,13 +9,72 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as ShellRouteImport } from './routes/_shell'
+import { Route as ShellIndexRouteImport } from './routes/_shell.index'
+import { Route as ShellCreditsRouteImport } from './routes/_shell.credits'
+import { Route as ShellErrorsRouteImport } from './routes/_shell.errors'
+import { Route as ShellLockRouteImport } from './routes/_shell.lock'
+import { Route as ShellLogsRouteImport } from './routes/_shell.logs'
+import { Route as ShellModelsRouteImport } from './routes/_shell.models'
+import { Route as ShellProjectsRouteImport } from './routes/_shell.projects'
+import { Route as ShellPromptsRouteImport } from './routes/_shell.prompts'
+import { Route as ShellRollbackRouteImport } from './routes/_shell.rollback'
+import { Route as ShellSettingsRouteImport } from './routes/_shell.settings'
 import { Route as ApiValaAiChatRouteImport } from './routes/api/vala-ai-chat'
 
-const IndexRoute = IndexRouteImport.update({
+const ShellRoute = ShellRouteImport.update({
+  id: '/_shell',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShellIndexRoute = ShellIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellCreditsRoute = ShellCreditsRouteImport.update({
+  id: '/credits',
+  path: '/credits',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellErrorsRoute = ShellErrorsRouteImport.update({
+  id: '/errors',
+  path: '/errors',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellLockRoute = ShellLockRouteImport.update({
+  id: '/lock',
+  path: '/lock',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellLogsRoute = ShellLogsRouteImport.update({
+  id: '/logs',
+  path: '/logs',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellModelsRoute = ShellModelsRouteImport.update({
+  id: '/models',
+  path: '/models',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellProjectsRoute = ShellProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellPromptsRoute = ShellPromptsRouteImport.update({
+  id: '/prompts',
+  path: '/prompts',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellRollbackRoute = ShellRollbackRouteImport.update({
+  id: '/rollback',
+  path: '/rollback',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellSettingsRoute = ShellSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => ShellRoute,
 } as any)
 const ApiValaAiChatRoute = ApiValaAiChatRouteImport.update({
   id: '/api/vala-ai-chat',
@@ -24,39 +83,172 @@ const ApiValaAiChatRoute = ApiValaAiChatRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof ShellIndexRoute
+  '/credits': typeof ShellCreditsRoute
+  '/errors': typeof ShellErrorsRoute
+  '/lock': typeof ShellLockRoute
+  '/logs': typeof ShellLogsRoute
+  '/models': typeof ShellModelsRoute
+  '/projects': typeof ShellProjectsRoute
+  '/prompts': typeof ShellPromptsRoute
+  '/rollback': typeof ShellRollbackRoute
+  '/settings': typeof ShellSettingsRoute
   '/api/vala-ai-chat': typeof ApiValaAiChatRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/credits': typeof ShellCreditsRoute
+  '/errors': typeof ShellErrorsRoute
+  '/lock': typeof ShellLockRoute
+  '/logs': typeof ShellLogsRoute
+  '/models': typeof ShellModelsRoute
+  '/projects': typeof ShellProjectsRoute
+  '/prompts': typeof ShellPromptsRoute
+  '/rollback': typeof ShellRollbackRoute
+  '/settings': typeof ShellSettingsRoute
   '/api/vala-ai-chat': typeof ApiValaAiChatRoute
+  '/': typeof ShellIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_shell': typeof ShellRouteWithChildren
+  '/_shell/credits': typeof ShellCreditsRoute
+  '/_shell/errors': typeof ShellErrorsRoute
+  '/_shell/lock': typeof ShellLockRoute
+  '/_shell/logs': typeof ShellLogsRoute
+  '/_shell/models': typeof ShellModelsRoute
+  '/_shell/projects': typeof ShellProjectsRoute
+  '/_shell/prompts': typeof ShellPromptsRoute
+  '/_shell/rollback': typeof ShellRollbackRoute
+  '/_shell/settings': typeof ShellSettingsRoute
   '/api/vala-ai-chat': typeof ApiValaAiChatRoute
+  '/_shell/': typeof ShellIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/vala-ai-chat'
+  fullPaths:
+    | '/'
+    | '/credits'
+    | '/errors'
+    | '/lock'
+    | '/logs'
+    | '/models'
+    | '/projects'
+    | '/prompts'
+    | '/rollback'
+    | '/settings'
+    | '/api/vala-ai-chat'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/vala-ai-chat'
-  id: '__root__' | '/' | '/api/vala-ai-chat'
+  to:
+    | '/credits'
+    | '/errors'
+    | '/lock'
+    | '/logs'
+    | '/models'
+    | '/projects'
+    | '/prompts'
+    | '/rollback'
+    | '/settings'
+    | '/api/vala-ai-chat'
+    | '/'
+  id:
+    | '__root__'
+    | '/_shell'
+    | '/_shell/credits'
+    | '/_shell/errors'
+    | '/_shell/lock'
+    | '/_shell/logs'
+    | '/_shell/models'
+    | '/_shell/projects'
+    | '/_shell/prompts'
+    | '/_shell/rollback'
+    | '/_shell/settings'
+    | '/api/vala-ai-chat'
+    | '/_shell/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  ShellRoute: typeof ShellRouteWithChildren
   ApiValaAiChatRoute: typeof ApiValaAiChatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_shell': {
+      id: '/_shell'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof ShellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_shell/': {
+      id: '/_shell/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof ShellIndexRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/credits': {
+      id: '/_shell/credits'
+      path: '/credits'
+      fullPath: '/credits'
+      preLoaderRoute: typeof ShellCreditsRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/errors': {
+      id: '/_shell/errors'
+      path: '/errors'
+      fullPath: '/errors'
+      preLoaderRoute: typeof ShellErrorsRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/lock': {
+      id: '/_shell/lock'
+      path: '/lock'
+      fullPath: '/lock'
+      preLoaderRoute: typeof ShellLockRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/logs': {
+      id: '/_shell/logs'
+      path: '/logs'
+      fullPath: '/logs'
+      preLoaderRoute: typeof ShellLogsRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/models': {
+      id: '/_shell/models'
+      path: '/models'
+      fullPath: '/models'
+      preLoaderRoute: typeof ShellModelsRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/projects': {
+      id: '/_shell/projects'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof ShellProjectsRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/prompts': {
+      id: '/_shell/prompts'
+      path: '/prompts'
+      fullPath: '/prompts'
+      preLoaderRoute: typeof ShellPromptsRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/rollback': {
+      id: '/_shell/rollback'
+      path: '/rollback'
+      fullPath: '/rollback'
+      preLoaderRoute: typeof ShellRollbackRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/settings': {
+      id: '/_shell/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof ShellSettingsRouteImport
+      parentRoute: typeof ShellRoute
     }
     '/api/vala-ai-chat': {
       id: '/api/vala-ai-chat'
@@ -68,8 +260,36 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ShellRouteChildren {
+  ShellCreditsRoute: typeof ShellCreditsRoute
+  ShellErrorsRoute: typeof ShellErrorsRoute
+  ShellLockRoute: typeof ShellLockRoute
+  ShellLogsRoute: typeof ShellLogsRoute
+  ShellModelsRoute: typeof ShellModelsRoute
+  ShellProjectsRoute: typeof ShellProjectsRoute
+  ShellPromptsRoute: typeof ShellPromptsRoute
+  ShellRollbackRoute: typeof ShellRollbackRoute
+  ShellSettingsRoute: typeof ShellSettingsRoute
+  ShellIndexRoute: typeof ShellIndexRoute
+}
+
+const ShellRouteChildren: ShellRouteChildren = {
+  ShellCreditsRoute: ShellCreditsRoute,
+  ShellErrorsRoute: ShellErrorsRoute,
+  ShellLockRoute: ShellLockRoute,
+  ShellLogsRoute: ShellLogsRoute,
+  ShellModelsRoute: ShellModelsRoute,
+  ShellProjectsRoute: ShellProjectsRoute,
+  ShellPromptsRoute: ShellPromptsRoute,
+  ShellRollbackRoute: ShellRollbackRoute,
+  ShellSettingsRoute: ShellSettingsRoute,
+  ShellIndexRoute: ShellIndexRoute,
+}
+
+const ShellRouteWithChildren = ShellRoute._addFileChildren(ShellRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  ShellRoute: ShellRouteWithChildren,
   ApiValaAiChatRoute: ApiValaAiChatRoute,
 }
 export const routeTree = rootRouteImport
