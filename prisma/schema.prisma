@@ -1,7 +1,9 @@
 // Vala AI module — PostgreSQL data models.
 // Architecture of record for every AI entity used by the module.
-// Point DATABASE_URL at the Software Vala PostgreSQL instance and run
-// `prisma migrate deploy` + `prisma db seed` to activate live persistence.
+// Point DATABASE_URL at the Software Vala PostgreSQL instance, then apply
+// prisma/migrations/0001_init/migration.sql (or `prisma migrate deploy`)
+// followed by prisma/seed.sql to activate live persistence. Until then the
+// repository layer serves the identical dataset from src/lib/ai/seed.server.ts.
 
 generator client {
   provider = "prisma-client-js"
