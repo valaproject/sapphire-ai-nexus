@@ -489,6 +489,10 @@ export function ValaAICommandCenter() {
                 {isLocked ? "ACTIVE" : "DISABLED"}
               </dd>
             </div>
+            <div className="flex justify-between">
+              <dt className="text-muted-foreground">Mode</dt>
+              <dd className="text-primary">TEXT-ONLY</dd>
+            </div>
           </dl>
         </section>
       </aside>
