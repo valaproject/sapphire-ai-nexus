@@ -1,40 +1,43 @@
-import { useState } from "react";
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { ValaAISidebar, useActiveValaSection } from "./ValaAISidebar";
+import { cn } from "@/lib/utils";
+import { ValaAISidebar, useActiveValaSection, useSidebarState } from "./ValaAISidebar";
+import { ValaTopBar } from "./ValaTopBar";
 
 export function ValaAIModuleContainer() {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const { collapsed, toggleCollapsed, mobileOpen, setMobileOpen } = useSidebarState();
   const current = useActiveValaSection();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isCommandCenter = current.id === "command-center";
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background text-foreground">
-      <aside className="hidden w-64 shrink-0 lg:block">
-        <ValaAISidebar />
+    <div className="flex min-h-screen w-full bg-background text-foreground">
+      <aside
+        className={cn(
+          "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-background/80 backdrop-blur-xl transition-[width] duration-200 lg:flex",
+          collapsed ? "w-[72px]" : "w-[264px]",
+        )}
+      >
+        <ValaAISidebar collapsed={collapsed} onToggleCollapsed={toggleCollapsed} />
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center gap-3 border-b border-border bg-surface px-4 py-3 lg:hidden">
-          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-            <SheetTrigger asChild>
-              <Button variant="outline" size="icon" aria-label="Open VALA AI navigation">
-                <Menu className="size-4" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-64 p-0">
-              <SheetTitle className="sr-only">VALA AI navigation</SheetTitle>
-              <ValaAISidebar onNavigate={() => setMobileOpen(false)} />
-            </SheetContent>
-          </Sheet>
-          <span className="text-sm font-semibold">{current.label}</span>
+      {mobileOpen ? (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <button
+            className="absolute inset-0 bg-background/70 backdrop-blur-sm"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close menu overlay"
+          />
+          <div className="absolute inset-y-0 left-0 w-[280px] max-w-[85vw] border-r border-border bg-background shadow-2xl">
+            <ValaAISidebar onNavigate={() => setMobileOpen(false)} />
+          </div>
         </div>
+      ) : null}
 
-        <main className="min-h-0 flex-1 overflow-hidden">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <ValaTopBar onOpenMenu={() => setMobileOpen(true)} />
+
+        <main className="min-h-0 flex-1">
           <AnimatePresence mode="wait">
             <motion.div
               key={pathname}
@@ -42,9 +45,7 @@ export function ValaAIModuleContainer() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.18 }}
-              className={
-                isCommandCenter ? "h-full" : "h-full overflow-y-auto px-4 py-6 sm:px-6 lg:px-8"
-              }
+              className={isCommandCenter ? "h-[calc(100vh-3.5rem)]" : ""}
             >
               <Outlet />
             </motion.div>
