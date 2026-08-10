@@ -138,8 +138,7 @@ export function ValaAISidebar({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
 
-  const groupOpen = (label: string, items: SectionItem[]) =>
-    openGroups[label] ?? items.some((i) => i.id === active.id);
+  const groupOpen = (label: string) => openGroups[label] ?? true;
 
   const ItemLink = ({ item }: { item: SectionItem }) => {
     const isActive = active.id === item.id;
@@ -240,7 +239,7 @@ export function ValaAISidebar({
         </div>
 
         {(filtered ?? groups).map((group) => {
-          const open = filtered ? true : groupOpen(group.label, group.items);
+          const open = filtered ? true : groupOpen(group.label);
           if (collapsed) {
             return (
               <div key={group.label} className="space-y-0.5 border-t border-border/60 pt-2">
