@@ -17,19 +17,25 @@ export function PanelHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-      <div>
-        <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight sm:text-2xl">
-          <Icon className="size-5 text-primary sm:size-6" />
-          {title}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+    <section className="hero-surface relative overflow-hidden p-5 sm:p-7">
+      <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+      <div className="relative grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="min-w-0">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur">
+            <Icon className="h-3.5 w-3.5 shrink-0" />
+            VALA AI
+          </span>
+          <h1 className="mt-3 truncate text-2xl font-semibold tracking-tight sm:text-3xl">
+            {title}
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-sm text-white/80 sm:text-[15px]">{description}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {source ? <SourceBadge source={source} /> : null}
+          {actions}
+        </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {source ? <SourceBadge source={source} /> : null}
-        {actions}
-      </div>
-    </div>
+    </section>
   );
 }
 
@@ -39,8 +45,7 @@ export function SourceBadge({ source }: { source: AiDataSource }) {
     <Badge
       variant="outline"
       className={cn(
-        "gap-1 border-border/70 text-[11px] font-medium",
-        live ? "text-success" : "text-warning",
+        "gap-1 border-white/25 bg-white/15 text-xs font-medium text-white backdrop-blur",
       )}
     >
       {live ? <Database className="size-3" /> : <Sparkles className="size-3" />}
@@ -69,9 +74,13 @@ export function StatCard({
   }[tone];
 
   return (
-    <div className="rounded-xl border border-border/60 bg-surface/70 p-4 text-center shadow-[var(--shadow-panel)]">
-      {Icon ? <Icon className={cn("mx-auto mb-2 size-6", toneClass)} /> : null}
-      <p className={cn("text-2xl font-bold sm:text-3xl", toneClass)}>{value}</p>
+    <div className="bento-card hover-lift p-4 sm:p-5">
+      {Icon ? (
+        <span className="mb-3 grid h-9 w-9 place-items-center rounded-xl bg-white/[0.04] ring-1 ring-border">
+          <Icon className={cn("size-4", toneClass)} />
+        </span>
+      ) : null}
+      <p className={cn("text-2xl font-semibold tracking-tight sm:text-3xl", toneClass)}>{value}</p>
       <p className="mt-1 text-xs text-muted-foreground">{label}</p>
     </div>
   );
