@@ -1,6 +1,7 @@
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { PageShell } from "@/components/layout/PageShell";
 import { ValaAISidebar, useActiveValaSection, useSidebarState } from "./ValaAISidebar";
 import { ValaTopBar } from "./ValaTopBar";
 
@@ -47,7 +48,13 @@ export function ValaAIModuleContainer() {
               transition={{ duration: 0.18 }}
               className={isCommandCenter ? "h-[calc(100vh-3.5rem)]" : ""}
             >
-              <Outlet />
+              {isCommandCenter ? (
+                <Outlet />
+              ) : (
+                <PageShell>
+                  <Outlet />
+                </PageShell>
+              )}
             </motion.div>
           </AnimatePresence>
         </main>
