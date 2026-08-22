@@ -20,6 +20,7 @@ import { Route as ShellProjectsRouteImport } from './routes/_shell.projects'
 import { Route as ShellPromptsRouteImport } from './routes/_shell.prompts'
 import { Route as ShellRollbackRouteImport } from './routes/_shell.rollback'
 import { Route as ShellSettingsRouteImport } from './routes/_shell.settings'
+import { Route as ShellUnauthorizedRouteImport } from './routes/_shell.unauthorized'
 import { Route as ApiValaAiChatRouteImport } from './routes/api/vala-ai-chat'
 
 const ShellRoute = ShellRouteImport.update({
@@ -76,6 +77,11 @@ const ShellSettingsRoute = ShellSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => ShellRoute,
 } as any)
+const ShellUnauthorizedRoute = ShellUnauthorizedRouteImport.update({
+  id: '/unauthorized',
+  path: '/unauthorized',
+  getParentRoute: () => ShellRoute,
+} as any)
 const ApiValaAiChatRoute = ApiValaAiChatRouteImport.update({
   id: '/api/vala-ai-chat',
   path: '/api/vala-ai-chat',
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/prompts': typeof ShellPromptsRoute
   '/rollback': typeof ShellRollbackRoute
   '/settings': typeof ShellSettingsRoute
+  '/unauthorized': typeof ShellUnauthorizedRoute
   '/api/vala-ai-chat': typeof ApiValaAiChatRoute
 }
 export interface FileRoutesByTo {
@@ -105,6 +112,7 @@ export interface FileRoutesByTo {
   '/prompts': typeof ShellPromptsRoute
   '/rollback': typeof ShellRollbackRoute
   '/settings': typeof ShellSettingsRoute
+  '/unauthorized': typeof ShellUnauthorizedRoute
   '/api/vala-ai-chat': typeof ApiValaAiChatRoute
   '/': typeof ShellIndexRoute
 }
@@ -120,6 +128,7 @@ export interface FileRoutesById {
   '/_shell/prompts': typeof ShellPromptsRoute
   '/_shell/rollback': typeof ShellRollbackRoute
   '/_shell/settings': typeof ShellSettingsRoute
+  '/_shell/unauthorized': typeof ShellUnauthorizedRoute
   '/api/vala-ai-chat': typeof ApiValaAiChatRoute
   '/_shell/': typeof ShellIndexRoute
 }
@@ -136,6 +145,7 @@ export interface FileRouteTypes {
     | '/prompts'
     | '/rollback'
     | '/settings'
+    | '/unauthorized'
     | '/api/vala-ai-chat'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -148,6 +158,7 @@ export interface FileRouteTypes {
     | '/prompts'
     | '/rollback'
     | '/settings'
+    | '/unauthorized'
     | '/api/vala-ai-chat'
     | '/'
   id:
@@ -162,6 +173,7 @@ export interface FileRouteTypes {
     | '/_shell/prompts'
     | '/_shell/rollback'
     | '/_shell/settings'
+    | '/_shell/unauthorized'
     | '/api/vala-ai-chat'
     | '/_shell/'
   fileRoutesById: FileRoutesById
@@ -250,6 +262,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellSettingsRouteImport
       parentRoute: typeof ShellRoute
     }
+    '/_shell/unauthorized': {
+      id: '/_shell/unauthorized'
+      path: '/unauthorized'
+      fullPath: '/unauthorized'
+      preLoaderRoute: typeof ShellUnauthorizedRouteImport
+      parentRoute: typeof ShellRoute
+    }
     '/api/vala-ai-chat': {
       id: '/api/vala-ai-chat'
       path: '/api/vala-ai-chat'
@@ -270,6 +289,7 @@ interface ShellRouteChildren {
   ShellPromptsRoute: typeof ShellPromptsRoute
   ShellRollbackRoute: typeof ShellRollbackRoute
   ShellSettingsRoute: typeof ShellSettingsRoute
+  ShellUnauthorizedRoute: typeof ShellUnauthorizedRoute
   ShellIndexRoute: typeof ShellIndexRoute
 }
 
@@ -283,6 +303,7 @@ const ShellRouteChildren: ShellRouteChildren = {
   ShellPromptsRoute: ShellPromptsRoute,
   ShellRollbackRoute: ShellRollbackRoute,
   ShellSettingsRoute: ShellSettingsRoute,
+  ShellUnauthorizedRoute: ShellUnauthorizedRoute,
   ShellIndexRoute: ShellIndexRoute,
 }
 
