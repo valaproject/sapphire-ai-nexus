@@ -3,12 +3,14 @@ import { Lock, ShieldCheck, Unlock } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { updateAiLockState } from "@/lib/ai/ai.functions";
+import { useCan } from "@/lib/ai/useAiSession";
 import { lockQuery } from "../queries";
 import { PanelHeader, PanelSkeleton, relativeTime } from "../shared";
 
 export function LockStatusPanel() {
   const queryClient = useQueryClient();
   const { data, isPending } = useQuery(lockQuery);
+  const canManage = useCan("ai.lock.manage");
 
   const mutation = useMutation({
     mutationFn: (locked: boolean) => updateAiLockState({ data: { locked } }),
@@ -50,7 +52,8 @@ export function LockStatusPanel() {
         <Button
           className="mt-5"
           variant={lock.locked ? "destructive" : "default"}
-          disabled={mutation.isPending}
+          disabled={mutation.isPending || !canManage}
+          title={canManage ? undefined : "Administrator role required"}
           onClick={() => mutation.mutate(!lock.locked)}
         >
           {lock.locked ? "Disable lock" : "Re-arm lock"}

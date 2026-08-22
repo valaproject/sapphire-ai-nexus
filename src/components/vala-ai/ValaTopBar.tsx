@@ -94,7 +94,9 @@ export function ValaTopBar({ onOpenMenu }: { onOpenMenu?: () => void }) {
               <TooltipContent side="bottom">Search prompts</TooltipContent>
             </Tooltip>
 
-            <IconAction icon={Bell} label="Error Detection" to="/errors" />
+            {canAccessPath(role, "/errors") ? (
+              <IconAction icon={Bell} label="Error Detection" to="/errors" />
+            ) : null}
 
             {actions.map((a) => (
               <IconAction
