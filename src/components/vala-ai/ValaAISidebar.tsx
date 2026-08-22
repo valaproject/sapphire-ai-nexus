@@ -18,6 +18,8 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { canAccessPath } from "@/lib/ai/permissions";
+import { useAiSession } from "@/lib/ai/useAiSession";
 
 export type ValaAISection =
   | "command-center"
@@ -122,12 +124,16 @@ export function ValaAISidebar({
   onToggleCollapsed?: () => void;
 }) {
   const active = useActiveValaSection();
+  const { role } = useAiSession();
+  const allowed = (items: SectionItem[]) => items.filter((i) => canAccessPath(role, i.path));
   const [query, setQuery] = useState("");
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
 
-  const primary = pick(PRIMARY_IDS);
-  const bottom = pick(BOTTOM_IDS);
-  const groups = NAV_GROUPS.map((g) => ({ label: g.label, items: pick(g.ids) }));
+  const primary = allowed(pick(PRIMARY_IDS));
+  const bottom = allowed(pick(BOTTOM_IDS));
+  const groups = NAV_GROUPS.map((g) => ({ label: g.label, items: allowed(pick(g.ids)) })).filter(
+    (g) => g.items.length > 0,
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -136,7 +142,7 @@ export function ValaAISidebar({
       .map((g) => ({ ...g, items: g.items.filter((i) => i.label.toLowerCase().includes(q)) }))
       .filter((g) => g.items.length > 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query]);
+  }, [query, role]);
 
   const groupOpen = (label: string) => openGroups[label] ?? true;
 
