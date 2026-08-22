@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { canAccessPath, ROLE_LABEL } from "@/lib/ai/permissions";
+import { useAiSession } from "@/lib/ai/useAiSession";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -64,6 +66,8 @@ function IconAction({
 }
 
 export function ValaTopBar({ onOpenMenu }: { onOpenMenu?: () => void }) {
+  const { role } = useAiSession();
+  const actions = ACTIONS.filter((a) => canAccessPath(role, a.to));
   return (
     <TooltipProvider delayDuration={120}>
       <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-xl">
@@ -90,9 +94,11 @@ export function ValaTopBar({ onOpenMenu }: { onOpenMenu?: () => void }) {
               <TooltipContent side="bottom">Search prompts</TooltipContent>
             </Tooltip>
 
-            <IconAction icon={Bell} label="Error Detection" to="/errors" />
+            {canAccessPath(role, "/errors") ? (
+              <IconAction icon={Bell} label="Error Detection" to="/errors" />
+            ) : null}
 
-            {ACTIONS.map((a) => (
+            {actions.map((a) => (
               <IconAction
                 key={a.label}
                 icon={a.icon}
@@ -102,6 +108,7 @@ export function ValaTopBar({ onOpenMenu }: { onOpenMenu?: () => void }) {
               />
             ))}
 
+            {actions.length > 0 ? (
             <DropdownMenu>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -116,7 +123,7 @@ export function ValaTopBar({ onOpenMenu }: { onOpenMenu?: () => void }) {
               <DropdownMenuContent align="end" loop className="w-56">
                 <DropdownMenuLabel>More</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                {ACTIONS.map((a) => (
+                {actions.map((a) => (
                   <DropdownMenuItem key={a.label} asChild>
                     <Link to={a.to} className="cursor-pointer">
                       <a.icon className="mr-2 h-4 w-4" aria-hidden="true" /> {a.label}
@@ -125,8 +132,11 @@ export function ValaTopBar({ onOpenMenu }: { onOpenMenu?: () => void }) {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
+            ) : null}
 
-            <IconAction icon={Settings} label="Settings" to="/settings" className="hidden xl:grid" />
+            {canAccessPath(role, "/settings") ? (
+              <IconAction icon={Settings} label="Settings" to="/settings" className="hidden xl:grid" />
+            ) : null}
 
             <Tooltip>
               <TooltipTrigger asChild>
@@ -140,6 +150,10 @@ export function ValaTopBar({ onOpenMenu }: { onOpenMenu?: () => void }) {
               </TooltipTrigger>
               <TooltipContent side="bottom">New command</TooltipContent>
             </Tooltip>
+
+            <span className="ml-1 hidden rounded-lg border border-border bg-surface px-2 py-1 text-[11px] font-medium text-muted-foreground sm:inline-block">
+              {ROLE_LABEL[role]}
+            </span>
 
             <span className="ml-0.5 relative grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary text-[11px] font-bold text-primary-foreground ring-1 ring-white/15">
               BV
