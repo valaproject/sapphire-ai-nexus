@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { useCan } from "@/lib/ai/useAiSession";
 import { issuesQuery, lockQuery, logsQuery, projectsQuery } from "./queries";
 import { logAiExecution, saveAiPrompt, updateAiLockState } from "@/lib/ai/ai.functions";
 import { relativeTime, SourceBadge } from "./shared";
@@ -258,6 +259,10 @@ export function ValaAICommandCenter() {
     toast.info("Select a snapshot in the Rollback Trigger panel");
   };
 
+  const canExecute = useCan("ai.execute");
+  const canManageLock = useCan("ai.lock.manage");
+  const canRollback = useCan("ai.rollback.view");
+
   const detected = issues.data?.data ?? [];
 
   return (
@@ -277,7 +282,7 @@ export function ValaAICommandCenter() {
               type="button"
               size="sm"
               variant="outline"
-              disabled={lockMutation.isPending}
+              disabled={lockMutation.isPending || !canManageLock}
               onClick={() => lockMutation.mutate(!isLocked)}
               className={cn(
                 "gap-2 border-border/70",
@@ -287,7 +292,7 @@ export function ValaAICommandCenter() {
               {isLocked ? <Lock className="size-4" /> : <Unlock className="size-4" />}
               {isLocked ? "LOCKED" : "UNLOCKED"}
             </Button>
-            <Button size="sm" variant="ghost" className="text-warning" onClick={handleRollback}>
+            <Button size="sm" variant="ghost" className="text-warning" onClick={handleRollback} disabled={!canRollback}>
               <RotateCcw className="mr-1 size-4" />
               Rollback
             </Button>
@@ -370,13 +375,14 @@ export function ValaAICommandCenter() {
                 }
               }}
               rows={2}
-              placeholder="Enter command… (TEXT ONLY — no media inputs)"
+              disabled={!canExecute}
+              placeholder={canExecute ? "Enter command… (TEXT ONLY — no media inputs)" : "Read-only role — command execution is not permitted"}
               aria-label="Command input"
               className="w-full flex-1 resize-none rounded-lg border border-border bg-foreground/5 px-4 py-3 font-mono text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <Button
               onClick={() => void handleExecute()}
-              disabled={isStreaming || !input.trim()}
+              disabled={isStreaming || !input.trim() || !canExecute}
               className="sm:h-auto sm:px-6"
             >
               {isStreaming ? (

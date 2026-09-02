@@ -3,12 +3,14 @@ import { Lock, Settings as SettingsIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { updateAiSetting } from "@/lib/ai/ai.functions";
+import { useCan } from "@/lib/ai/useAiSession";
 import { settingsQuery } from "../queries";
 import { EmptyState, PanelHeader, PanelSkeleton } from "../shared";
 
 export function SettingsPanel() {
   const queryClient = useQueryClient();
   const { data, isPending } = useQuery(settingsQuery);
+  const canManage = useCan("ai.settings.manage");
 
   const mutation = useMutation({
     mutationFn: (input: { key: string; enabled: boolean }) => updateAiSetting({ data: input }),
@@ -48,7 +50,7 @@ export function SettingsPanel() {
               </div>
               <Switch
                 checked={setting.enabled}
-                disabled={setting.locked || mutation.isPending}
+                disabled={setting.locked || mutation.isPending || !canManage}
                 aria-label={setting.label}
                 onCheckedChange={(enabled) => mutation.mutate({ key: setting.key, enabled })}
               />

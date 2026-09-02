@@ -15,6 +15,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { rollbackAiSnapshot } from "@/lib/ai/ai.functions";
+import { useCan } from "@/lib/ai/useAiSession";
 import { snapshotsQuery } from "../queries";
 import { EmptyState, PanelHeader, PanelSkeleton, relativeTime } from "../shared";
 import type { AiSnapshot } from "@/lib/ai/types";
@@ -23,6 +24,7 @@ export function RollbackPanel() {
   const queryClient = useQueryClient();
   const { data, isPending } = useQuery(snapshotsQuery);
   const [target, setTarget] = useState<AiSnapshot | null>(null);
+  const canRollback = useCan("ai.rollback.execute");
 
   const mutation = useMutation({
     mutationFn: (snapshotId: string) => rollbackAiSnapshot({ data: { snapshotId } }),
@@ -72,7 +74,7 @@ export function RollbackPanel() {
                   {snapshot.sizeKb.toLocaleString()} KB
                 </p>
               </div>
-              <Button variant="outline" size="sm" onClick={() => setTarget(snapshot)}>
+              <Button variant="outline" size="sm" disabled={!canRollback} onClick={() => setTarget(snapshot)}>
                 <RotateCcw className="mr-2 size-4" />
                 Rollback
               </Button>
@@ -97,7 +99,7 @@ export function RollbackPanel() {
                 event.preventDefault();
                 if (target) mutation.mutate(target.id);
               }}
-              disabled={mutation.isPending}
+              disabled={mutation.isPending || !canRollback}
             >
               {mutation.isPending ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
               Confirm rollback
