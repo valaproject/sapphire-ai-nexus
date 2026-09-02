@@ -74,7 +74,7 @@ export const Route = createFileRoute("/api/vala-ai-chat")({
             reasoning_effort: "none",
             stream: true,
             messages: [
-              { role: "system", content: SYSTEM_PROMPT(body.userRole ?? "system_admin", body.context) },
+              { role: "system", content: SYSTEM_PROMPT(role, body.context) },
               ...messages,
             ],
           }),
