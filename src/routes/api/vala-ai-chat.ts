@@ -36,6 +36,16 @@ export const Route = createFileRoute("/api/vala-ai-chat")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const { getSessionRole } = await import("@/lib/ai/session.server");
+        const { can } = await import("@/lib/ai/permissions");
+        const role = getSessionRole();
+        if (!can(role, "ai.execute")) {
+          return new Response(JSON.stringify({ error: "Forbidden: command execution not permitted" }), {
+            status: 403,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+
         const body = (await request.json()) as ChatBody;
         const messages = Array.isArray(body.messages) ? body.messages : [];
         if (messages.length === 0) {
