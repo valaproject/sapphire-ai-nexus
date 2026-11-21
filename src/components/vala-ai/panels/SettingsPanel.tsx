@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Lock, Settings as SettingsIcon } from "lucide-react";
+import { KeyRound, Lock, Settings as SettingsIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { updateAiSetting } from "@/lib/ai/ai.functions";
@@ -32,6 +32,35 @@ export function SettingsPanel() {
         icon={SettingsIcon}
         source={data.source}
       />
+      <section className="bento-card space-y-4 p-4 sm:p-5" aria-labelledby="demo-access-title">
+        <div>
+          <h2 id="demo-access-title" className="flex items-center gap-2 text-sm font-semibold">
+            <KeyRound className="size-4 text-primary" />
+            Super Admin Demo Login
+          </h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Demo reference only. These details do not change sign-in, permissions, or settings.
+          </p>
+        </div>
+        <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+          <div className="min-w-0 border-t border-border/60 pt-3">
+            <dt className="text-xs text-muted-foreground">Username</dt>
+            <dd className="mt-1 break-all font-mono text-sm text-foreground">Softwarevala@admim.com</dd>
+          </div>
+          <div className="min-w-0 border-t border-border/60 pt-3">
+            <dt className="text-xs text-muted-foreground">Password</dt>
+            <dd className="mt-1 break-all font-mono text-sm text-foreground">softwarevala#123456</dd>
+          </div>
+          <div className="min-w-0 border-t border-border/60 pt-3">
+            <dt className="text-xs text-muted-foreground">12-Digit License Key</dt>
+            <dd className="mt-1 break-all font-mono text-sm text-foreground">2345-3456-4567</dd>
+          </div>
+          <div className="min-w-0 border-t border-border/60 pt-3">
+            <dt className="text-xs text-muted-foreground">Backup Key</dt>
+            <dd className="mt-1 break-all font-mono text-sm text-foreground">5678-2345-3456</dd>
+          </div>
+        </dl>
+      </section>
       {settings.length === 0 ? (
         <EmptyState message="No settings available." />
       ) : (
