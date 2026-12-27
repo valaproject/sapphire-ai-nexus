@@ -1,4 +1,4 @@
 # Task roadmap
-- [ ] Replace the chat gateway call with the supported SDK while retaining the current model and streaming behavior.
-- [ ] Add permission-checked, allowlisted command proposals and confirmed execution without reporting seed fallbacks as durable success.
-- [ ] Verify gateway-backed chat and command behavior; re-read this roadmap before completion.
+- [ ] Audit and repair every page, navigation path, visible control, loading/error/empty state, and interaction across desktop, tablet, and mobile.
+- [ ] Verify the VALA AI chat and execution flows without presenting chat replies or seed-only persistence as completed platform actions.
+- [ ] Re-run route, interaction, accessibility, responsive, build, and type checks; report verified, pending, and blocked items.
